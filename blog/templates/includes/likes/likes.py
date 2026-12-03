@@ -26,7 +26,11 @@ def like(reference_doctype, reference_name, like, route=""):
 	if route:
 		clear_cache(route)
 
-	if like and ref_doc.enable_email_notification:
+	if (
+		like
+		and ref_doc.enable_email_notification
+		and (owner_email := frappe.utils.get_email_address(ref_doc.owner))
+	):
 		ref_doc_title = ref_doc.get_title()
 		subject = _("Like on {0}: {1}").format(reference_doctype, ref_doc_title)
 		content = _("You have received a ❤️ like on your blog post")
@@ -37,7 +41,7 @@ def like(reference_doctype, reference_name, like, route=""):
 
 		# notify creator
 		frappe.sendmail(
-			recipients=frappe.db.get_value("User", ref_doc.owner, "email") or ref_doc.owner,
+			recipients=owner_email,
 			subject=subject,
 			message=message,
 			reference_doctype=ref_doc.doctype,
