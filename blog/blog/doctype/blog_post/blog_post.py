@@ -222,7 +222,7 @@ class BlogPost(WebsiteGenerator):
 
 		context.like_count = frappe.db.count("Comment", filters)
 
-		filters["comment_email"] = frappe.utils.get_user_display_id(user)
+		filters["owner"] = user
 
 		if user == "Guest":
 			filters["ip_address"] = frappe.local.request_ip

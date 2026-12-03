@@ -49,14 +49,12 @@ def like(reference_doctype, reference_name, like, route=""):
 
 def add_like(reference_doctype, reference_name):
 	user = frappe.session.user
-	liker = frappe.utils.get_user_display_id(user)
 
 	like = frappe.new_doc("Comment")
 	like.comment_type = "Like"
-	like.comment_email = liker
 	like.reference_doctype = reference_doctype
 	like.reference_name = reference_name
-	like.content = "Liked by: " + liker
+	like.content = "Liked by: " + frappe.utils.get_user_display_id(user)
 	if user == "Guest":
 		like.ip_address = frappe.local.request_ip
 	like.save(ignore_permissions=True)
@@ -68,7 +66,7 @@ def delete_like(reference_doctype, reference_name):
 
 	filters = {
 		"comment_type": "Like",
-		"comment_email": frappe.utils.get_user_display_id(user),
+		"owner": user,
 		"reference_doctype": reference_doctype,
 		"reference_name": reference_name,
 	}
