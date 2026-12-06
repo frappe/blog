@@ -9,6 +9,7 @@ from frappe.query_builder import DocType, Order
 from frappe.query_builder.functions import Concat, Count, IfNull
 from frappe.utils import (
 	cint,
+	get_email_address,
 	get_fullname,
 	global_date_format,
 	markdown,
@@ -222,7 +223,7 @@ class BlogPost(WebsiteGenerator):
 
 		context.like_count = frappe.db.count("Comment", filters)
 
-		filters["comment_email"] = user
+		filters["owner"] = user
 
 		if user == "Guest":
 			filters["ip_address"] = frappe.local.request_ip
@@ -454,8 +455,7 @@ def send_email(doc, method):
 				url, _("View Comment")
 			)
 
-			if blog.enable_email_notification:
-				creator_email = frappe.db.get_value("User", blog.owner, "email") or blog.owner
+			if blog.enable_email_notification and (creator_email := get_email_address(blog.owner)):
 				subject = _("New Comment on {0}: {1}").format(blog.doctype, blog.get_title())
 				frappe.sendmail(
 					recipients=creator_email,
