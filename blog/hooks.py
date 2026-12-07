@@ -237,5 +237,5 @@ has_comment_permission = {
 }
 
 website_route_rules = [
-	{"from_route": "/blog/<category>", "to_route": "Blog Post"},
+	{"from_route": "/blog/<category>", "to_route": "blog"},
 ]
